@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><title>Bridge Monitor</title>
+<style>
+body{font-family:system-ui;background:#0a0a0a;color:#e0e0e0;margin:0}
+.header{background:#1a1a2e;padding:20px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:20px}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:20px}
+.card h3{color:#00ff88}table{width:100%;border-collapse:collapse;margin:20px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #333}
+th{color:#888;font-size:.85rem;text-transform:uppercase}
+.completed{color:#00ff88}.pending{color:#ffd700}.failed{color:#ff4444}
+</style></head><body>
+<div class="header"><h1>🌉 Bridge Monitor</h1><span class="status-dot">🟢 Live</span></div>
+<div class="grid" id="stats"></div>
+<table><thead><tr><th>Bridge</th><th>From</th><th>To</th><th>Amount</th><th>Status</th></tr></thead><tbody id="txs"></tbody></table>
+<script>
+const ws=new WebSocket(`ws://${location.host}/api/ws/live`);
+ws.onmessage=e=>{const d=JSON.parse(e.data);document.getElementById("txs").innerHTML+=
+`<tr><td>${d.bridge}</td><td>${d.source_chain}</td><td>${d.dest_chain}</td><td>${d.amount}</td><td class="${d.status}">${d.status}</td></tr>`};
+fetch("/api/status").then(r=>r.json()).then(d=>{let s=document.getElementById("stats");
+for(let[k,v]of Object.entries(d))s.innerHTML+=`<div class="card"><h3>${k}</h3><p>${v.running?"🟢 Online":"🔴 Offline"}</p></div>`});
+</script></body></html>
